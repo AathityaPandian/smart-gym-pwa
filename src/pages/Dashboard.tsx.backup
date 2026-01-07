@@ -1,0 +1,148 @@
+
+import { motion } from 'framer-motion';
+import { NotificationHandler } from '../components/NotificationHandler';
+import { BluetoothService } from '../components/BluetoothService';
+import { EquipmentGrid } from '../components/EquipmentGrid';
+import { auth, updateEquipmentStatus } from '../services/firebaseService';
+import { useState, useCallback, useRef } from 'react';
+
+export const Dashboard = () => {
+  const user = auth.currentUser;
+  const [equipmentInUse, setEquipmentInUse] = useState<Set<string>>(new Set());
+  const lastProcessedCode = useRef<string>('');
+  const lastProcessedTime = useRef<number>(0);
+
+  console.log('Dashboard rendering, user:', user?.displayName);
+
+  const handleBluetoothData = useCallback(async (data: string) => {
+    console.log('🔵 Bluetooth data received:', data);
+    
+    // Map numeric codes to equipment IDs and actions
+    // Odd numbers = CONNECT, Even numbers = DISCONNECT
+    const equipmentMap: { [key: string]: { id: string, action: 'connect' | 'disconnect', name: string } } = {
+      '1': { id: 'EQP001', action: 'connect', name: 'Chest Press' },
+      '2': { id: 'EQP001', action: 'disconnect', name: 'Chest Press' },
+      '3': { id: 'EQP002', action: 'connect', name: 'Leg Press' },
+      '4': { id: 'EQP002', action: 'disconnect', name: 'Leg Press' },
+      '5': { id: 'EQP003', action: 'connect', name: 'Lat Pulldown' },
+      '6': { id: 'EQP003', action: 'disconnect', name: 'Lat Pulldown' },
+      '7': { id: 'EQP004', action: 'connect', name: 'Shoulder Press' },
+      '8': { id: 'EQP004', action: 'disconnect', name: 'Shoulder Press' },
+      '9': { id: 'EQP005', action: 'connect', name: 'Treadmill' },
+      '10': { id: 'EQP005', action: 'disconnect', name: 'Treadmill' },
+      '11': { id: 'EQP006', action: 'connect', name: 'Bicep Curl' },
+      '12': { id: 'EQP006', action: 'disconnect', name: 'Bicep Curl' },
+    };
+    
+    // Clean the data (remove whitespace and newlines)
+    const cleanData = data.trim();
+    console.log('🧹 Cleaned data:', cleanData);
+    console.log('📝 Last processed code:', lastProcessedCode.current);
+    
+    // Prevent duplicate processing within 500ms
+    const now = Date.now();
+    if (cleanData === lastProcessedCode.current && (now - lastProcessedTime.current) < 500) {
+      console.log('⚠️ Duplicate code received within 500ms, ignoring:', cleanData);
+      return;
+    }
+    
+    lastProcessedCode.current = cleanData;
+    lastProcessedTime.current = now;
+    
+    // Check if it's a valid code
+    if (equipmentMap[cleanData]) {
+      const { id: equipmentId, action, name } = equipmentMap[cleanData];
+      
+      if (action === 'connect') {
+        console.log(`🏋️ ${name} (${equipmentId}) CONNECT signal`);
+        console.log(`� User: ${user?.displayName || user?.email || 'User'}`);
+        
+        try {
+          console.log(`📝 Attempting to update Firebase for ${equipmentId}...`);
+          await updateEquipmentStatus(equipmentId, {
+            currentUser: user?.displayName || user?.email || 'User',
+            timerStart: Date.now(),
+            timerEnd: Date.now() + 10 * 60 * 1000, // 10 minutes
+          });
+          console.log(`✅ Firebase updated successfully for ${equipmentId}`);
+          
+          // Add to the set of equipment in use
+          setEquipmentInUse(prev => {
+            const newSet = new Set(prev);
+            newSet.add(equipmentId);
+            console.log(`✅ ${name} is now IN USE`);
+            console.log('📋 Currently in use:', Array.from(newSet));
+            return newSet;
+          });
+        } catch (error) {
+          console.error(`❌ Failed to update equipment status for ${equipmentId}:`, error);
+          console.error('Error details:', JSON.stringify(error));
+        }
+        
+      } else if (action === 'disconnect') {
+        console.log(`� ${name} (${equipmentId}) DISCONNECT signal`);
+        
+        try {
+          console.log(`📝 Releasing ${equipmentId}...`);
+          await updateEquipmentStatus(equipmentId, {
+            currentUser: null,
+            timerStart: null,
+            timerEnd: null,
+          });
+          console.log(`✅ ${name} released successfully`);
+          
+          // Remove from the set of equipment in use
+          setEquipmentInUse(prev => {
+            const newSet = new Set(prev);
+            newSet.delete(equipmentId);
+            console.log(`✅ ${name} is now AVAILABLE`);
+            console.log('📋 Currently in use:', Array.from(newSet));
+            return newSet;
+          });
+        } catch (error) {
+          console.error(`❌ Failed to release ${equipmentId}:`, error);
+        }
+      }
+    } else {
+      console.warn('⚠️ Unknown Bluetooth code:', cleanData);
+    }
+  }, [user]);
+
+  return (
+    <div className="min-h-screen bg-gradient-to-b from-background to-background-light">
+      <motion.header 
+        className="p-4 border-b border-cyan-500/20 bg-gray-900/50"
+        initial={{ opacity: 0, y: -20 }}
+        animate={{ opacity: 1, y: 0 }}
+      >
+        <div className="max-w-7xl mx-auto flex justify-between items-center">
+          <h1 className="text-2xl font-orbitron text-cyan-400">
+            Smart Gym
+          </h1>
+          {user && (
+            <div className="flex items-center space-x-4">
+              <span className="font-rajdhani text-purple-300">
+                Welcome, {user.displayName || user.email}
+              </span>
+              <button
+                onClick={() => auth.signOut()}
+                className="text-sm bg-gradient-to-r from-cyan-600/50 to-purple-600/50 px-4 py-2 rounded-md hover:from-cyan-500/50 hover:to-purple-500/50 transition-all duration-300"
+              >
+                Sign Out
+              </button>
+            </div>
+          )}
+        </div>
+      </motion.header>
+
+      <main className="max-w-7xl mx-auto py-8 px-4">
+        <EquipmentGrid />
+      </main>
+
+      <BluetoothService onDataReceived={handleBluetoothData} />
+      <NotificationHandler onNotify={(equipmentName, userName) => {
+        console.log(`Notification: ${userName}'s turn for ${equipmentName}`);
+      }} />
+    </div>
+  );
+};

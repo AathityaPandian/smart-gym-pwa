@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Smart Gym</string>
+    <string name="title_activity_main">Smart Gym</string>
+    <string name="package_name">com.smartgym.pwa</string>
+    <string name="custom_url_scheme">com.smartgym.pwa</string>
+</resources>

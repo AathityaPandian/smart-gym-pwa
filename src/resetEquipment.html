@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Reset Equipment Data</title>
+</head>
+<body>
+  <h1>Click button to reset all 6 equipment in Firebase</h1>
+  <button onclick="resetData()">Reset Equipment Data</button>
+  <div id="status"></div>
+
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js';
+    import { getDatabase, ref, set } from 'https://www.gstatic.com/firebasejs/10.7.0/firebase-database.js';
+
+    // Your Firebase config (copy from firebaseService.ts)
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_AUTH_DOMAIN",
+      databaseURL: "YOUR_DATABASE_URL",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_STORAGE_BUCKET",
+      messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const database = getDatabase(app);
+
+    window.resetData = async function() {
+      const allEquipment = {
+        'EQP001': { name: 'Chest Press', currentUser: null, reservedQueue: [], timerStart: null, timerEnd: null },
+        'EQP002': { name: 'Leg Press', currentUser: null, reservedQueue: [], timerStart: null, timerEnd: null },
+        'EQP003': { name: 'Lat Pulldown', currentUser: null, reservedQueue: [], timerStart: null, timerEnd: null },
+        'EQP004': { name: 'Shoulder Press', currentUser: null, reservedQueue: [], timerStart: null, timerEnd: null },
+        'EQP005': { name: 'Treadmill', currentUser: null, reservedQueue: [], timerStart: null, timerEnd: null },
+        'EQP006': { name: 'Bicep Curl', currentUser: null, reservedQueue: [], timerStart: null, timerEnd: null }
+      };
+
+      try {
+        await set(ref(database, 'equipments'), allEquipment);
+        document.getElementById('status').innerHTML = '<p style="color:green">✅ All 6 equipment reset successfully!</p>';
+      } catch (error) {
+        document.getElementById('status').innerHTML = '<p style="color:red">❌ Error: ' + error.message + '</p>';
+      }
+    }
+  </script>
+</body>
+</html>

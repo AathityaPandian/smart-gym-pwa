@@ -1,0 +1,24 @@
+import { useState, useEffect } from 'react';
+import { Login } from './pages/Login';
+import { Dashboard } from './pages/Dashboard';
+import type { User } from 'firebase/auth';
+import { auth } from './services/firebaseService';
+import './App.css';
+
+export default function App() {
+  const [user, setUser] = useState<User | null>(auth.currentUser);
+
+  useEffect(() => {
+    const unsubscribe = auth.onAuthStateChanged((user) => {
+      setUser(user);
+    });
+
+    return () => unsubscribe();
+  }, []);
+
+  return (
+    <div className="min-h-screen bg-gradient-to-b from-background to-background-light">
+      {user ? <Dashboard /> : <Login />}
+    </div>
+  );
+}

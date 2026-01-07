@@ -1,0 +1,204 @@
+# ════════════════════════════════════════════════════════════
+# Smart Gym PWA - Comprehensive .gitignore
+# ════════════════════════════════════════════════════════════
+
+# ──────────────────────────────────────────────────────────
+# Dependencies & Package Managers
+# ──────────────────────────────────────────────────────────
+node_modules/
+.pnp
+.pnp.js
+.yarn/cache
+.yarn/unplugged
+.yarn/build-state.yml
+.yarn/install-state.gz
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+
+# ──────────────────────────────────────────────────────────
+# Build Outputs
+# ──────────────────────────────────────────────────────────
+dist/
+dist-ssr/
+build/
+out/
+.output/
+.next/
+.nuxt/
+.cache/
+
+# ──────────────────────────────────────────────────────────
+# Logs & Debug Files
+# ──────────────────────────────────────────────────────────
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+.eslintcache
+
+# ──────────────────────────────────────────────────────────
+# Environment & Secrets
+# ──────────────────────────────────────────────────────────
+.env
+.env.local
+.env.development
+.env.development.local
+.env.test
+.env.test.local
+.env.production
+.env.production.local
+*.local
+
+# ──────────────────────────────────────────────────────────
+# Firebase
+# ──────────────────────────────────────────────────────────
+.firebase/
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+.firebaserc
+
+# ──────────────────────────────────────────────────────────
+# Netlify
+# ──────────────────────────────────────────────────────────
+.netlify/
+
+# ──────────────────────────────────────────────────────────
+# Android (Capacitor)
+# ──────────────────────────────────────────────────────────
+android/.gradle/
+android/build/
+android/app/build/
+android/app/release/
+android/app/debug/
+android/captures/
+android/.externalNativeBuild/
+android/.cxx/
+android/local.properties
+android/.idea/
+android/*.iml
+*.apk
+*.aab
+
+# ──────────────────────────────────────────────────────────
+# iOS (Capacitor) - if you add iOS later
+# ──────────────────────────────────────────────────────────
+ios/App/Pods/
+ios/App/build/
+ios/App/DerivedData/
+ios/App/*.xcworkspace/xcuserdata/
+ios/App/*.xcodeproj/xcuserdata/
+*.ipa
+*.dSYM.zip
+
+# ──────────────────────────────────────────────────────────
+# Testing
+# ──────────────────────────────────────────────────────────
+coverage/
+.nyc_output/
+*.lcov
+.jest/
+
+# ──────────────────────────────────────────────────────────
+# Editor & IDE Files
+# ──────────────────────────────────────────────────────────
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+.AppleDouble
+.LSOverride
+Thumbs.db
+Desktop.ini
+
+# ──────────────────────────────────────────────────────────
+# Visual Studio
+# ──────────────────────────────────────────────────────────
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# ──────────────────────────────────────────────────────────
+# TypeScript
+# ──────────────────────────────────────────────────────────
+*.tsbuildinfo
+.tsbuildinfo
+
+# ──────────────────────────────────────────────────────────
+# Temporary & Cache Files
+# ──────────────────────────────────────────────────────────
+*.tmp
+*.temp
+.temp/
+.tmp/
+*.cache
+*.pid
+*.seed
+*.pid.lock
+
+# ──────────────────────────────────────────────────────────
+# OS Files
+# ──────────────────────────────────────────────────────────
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon
+._*
+.Spotlight-V100
+.Trashes
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# ──────────────────────────────────────────────────────────
+# Arduino Build Files (if you compile locally)
+# ──────────────────────────────────────────────────────────
+arduino/**/*.hex
+arduino/**/*.elf
+arduino/**/*.bin
+
+# ──────────────────────────────────────────────────────────
+# Backup Files
+# ──────────────────────────────────────────────────────────
+*.bak
+*.backup
+*.old
+*~
+*_backup*
+*_old*
+
+# ──────────────────────────────────────────────────────────
+# Service Worker Generated Files
+# ──────────────────────────────────────────────────────────
+sw.js
+workbox-*.js
+
+# ──────────────────────────────────────────────────────────
+# Optional: Exclude large documentation if needed
+# ──────────────────────────────────────────────────────────
+# docs/videos/
+# *.mp4
+# *.mov
+
+# ──────────────────────────────────────────────────────────
+# Keep Important Files (Force Include)
+# ──────────────────────────────────────────────────────────
+!.vscode/extensions.json
+!.gitignore
+!README.md

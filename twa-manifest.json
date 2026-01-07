@@ -1,0 +1,22 @@
+{
+  "packageId": "com.smartgym.pwa",
+  "host": "YOUR_DOMAIN_HERE",
+  "name": "Smart Gym",
+  "launcherName": "Smart Gym",
+  "display": "standalone",
+  "themeColor": "#0a0e27",
+  "backgroundColor": "#0a0e27",
+  "startUrl": "/",
+  "iconUrl": "/icons/icon-512x512.png",
+  "maskableIconUrl": "/icons/icon-512x512.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "./android.keystore",
+    "alias": "smartgym"
+  },
+  "appVersionName": "1.0.0",
+  "appVersionCode": 1,
+  "enableNotifications": true,
+  "shortcuts": [],
+  "generatorApp": "bubblewrap-cli"
+}

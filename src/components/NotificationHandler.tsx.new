@@ -1,0 +1,56 @@
+import { useEffect } from 'react';
+
+interface NotificationHandlerProps {
+  onNotify?: (equipmentName: string, userName: string) => void;
+}
+
+export const NotificationHandler = ({ onNotify }: NotificationHandlerProps) => {
+  useEffect(() => {
+    // Request notification permission
+    if ('Notification' in window) {
+      Notification.requestPermission();
+    }
+  }, []);
+
+  useEffect(() => {
+    if (onNotify) {
+      // Test notification when component mounts
+      handleNotification('Test Equipment', 'Test User');
+    }
+  }, [onNotify]);
+
+  const handleNotification = (equipmentName: string, userName: string) => {
+    // Vibration
+    if ('vibrate' in navigator) {
+      navigator.vibrate([300, 100, 300]);
+    }
+
+    // Sound
+    const audio = new Audio('/assets/notify.mp3');
+    audio.play().catch(console.error);
+
+    // Notification
+    if (Notification.permission === 'granted') {
+      const notification = new Notification(`Equipment Status Update`, {
+        body: `${userName}, your turn for ${equipmentName} is now available!`,
+        icon: '/assets/logo.png',
+        badge: '/assets/badge.png',
+      });
+
+      setTimeout(() => notification.close(), 5000);
+    }
+
+    // Speech
+    if ('speechSynthesis' in window) {
+      const speech = new SpeechSynthesisUtterance(
+        `${equipmentName} is now available for you`
+      );
+      window.speechSynthesis.speak(speech);
+    }
+
+    // Call the onNotify callback if provided
+    onNotify?.(equipmentName, userName);
+  };
+
+  return null;
+};
